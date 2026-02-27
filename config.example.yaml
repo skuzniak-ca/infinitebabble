@@ -1,0 +1,30 @@
+llm:
+  model: "llama3.1"
+  base_url: "http://localhost:11434"
+  temperature: 0.8
+  context_length: 8192
+
+tts:
+  engine: "piper"           # "piper" or "xtts"
+  piper:
+    model: "en_US-amy-medium"
+    speaker_id: null
+  xtts:
+    model_path: null
+    reference_audio: null
+
+audio:
+  device: null              # null = system default
+
+persistence:
+  state_dir: "output/state"
+  audio_dir: "output/audio"
+
+# Optional: story params for scripted/repeatable runs (skips interactive prompts)
+# story:
+#   premise: "A detective in a cyberpunk city..."
+#   tone: "noir"
+#   themes: ["identity", "corruption"]
+#   characters:
+#     - name: "Kai"
+#       description: "A jaded private eye"

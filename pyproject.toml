@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "infinitebabble"
+version = "0.1.0"
+description = "Locally-running infinite audiobook generator using Ollama and local TTS"
+requires-python = ">=3.11"
+dependencies = [
+    "pyyaml",
+    "requests",
+    "sounddevice",
+    "soundfile",
+    "numpy",
+]
+
+[project.optional-dependencies]
+piper = ["piper-tts"]
+xtts = ["coqui-tts"]
+
+[project.scripts]
+infinitebabble = "infinitebabble.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["infinitebabble*"]

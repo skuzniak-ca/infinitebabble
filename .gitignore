@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+build/
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Generated output
+output/
+
+# Voice model files (large binaries)
+voices/*.onnx
+voices/*.onnx.json
+voices/*.pth
+
+# OS
+.DS_Store
+Thumbs.db
