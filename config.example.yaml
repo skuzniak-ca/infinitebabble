@@ -5,20 +5,16 @@ llm:
   context_length: 8192
 
 tts:
-  engine: "piper"           # "piper" or "xtts"
+  engine: "piper"
   piper:
     model: "en_US-amy-medium"
     speaker_id: null
-  xtts:
-    model_path: null
-    reference_audio: null
 
 audio:
   device: null              # null = system default
 
 persistence:
-  state_dir: "output/state"
-  audio_dir: "output/audio"
+  base_dir: "output"            # each story gets its own subfolder
 
 # Optional: story params for scripted/repeatable runs (skips interactive prompts)
 # story:

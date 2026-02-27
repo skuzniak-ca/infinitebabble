@@ -17,7 +17,6 @@ dependencies = [
 
 [project.optional-dependencies]
 piper = ["piper-tts"]
-xtts = ["coqui-tts"]
 
 [project.scripts]
 infinitebabble = "infinitebabble.__main__:main"

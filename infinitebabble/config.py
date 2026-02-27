@@ -21,16 +21,9 @@ class PiperConfig:
 
 
 @dataclass
-class XTTSConfig:
-    model_path: str | None = None
-    reference_audio: str | None = None
-
-
-@dataclass
 class TTSConfig:
     engine: str = "piper"
     piper: PiperConfig = field(default_factory=PiperConfig)
-    xtts: XTTSConfig = field(default_factory=XTTSConfig)
 
 
 @dataclass
@@ -40,8 +33,13 @@ class AudioConfig:
 
 @dataclass
 class PersistenceConfig:
-    state_dir: str = "output/state"
-    audio_dir: str = "output/audio"
+    base_dir: str = "output"
+
+    def state_dir(self, story_name: str) -> str:
+        return str(Path(self.base_dir) / story_name / "state")
+
+    def audio_dir(self, story_name: str) -> str:
+        return str(Path(self.base_dir) / story_name / "audio")
 
 
 @dataclass
@@ -82,16 +80,17 @@ def load_config(path: str | Path) -> AppConfig:
 
     llm = _unpack_dataclass(LLMConfig, raw.get("llm"))
     audio = _unpack_dataclass(AudioConfig, raw.get("audio"))
-    persistence = _unpack_dataclass(PersistenceConfig, raw.get("persistence"))
+    persistence_raw = raw.get("persistence") or {}
+    persistence = PersistenceConfig(
+        base_dir=persistence_raw.get("base_dir", "output"),
+    )
 
     # TTS has nested sub-configs
     tts_raw = raw.get("tts") or {}
     piper = _unpack_dataclass(PiperConfig, tts_raw.get("piper"))
-    xtts = _unpack_dataclass(XTTSConfig, tts_raw.get("xtts"))
     tts = TTSConfig(
         engine=tts_raw.get("engine", "piper"),
         piper=piper,
-        xtts=xtts,
     )
 
     # Story config is optional

@@ -116,13 +116,13 @@ def _tts_thread(
     audio_queue.put(_STOP)
 
 
-def run_pipeline(config: AppConfig, state: StoryState) -> None:
+def run_pipeline(config: AppConfig, state: StoryState, story_name: str) -> None:
     """Run the three-thread pipeline until stopped.
 
     Blocks on the main thread for audio playback.
     Call stop_event.set() or send KeyboardInterrupt to shut down gracefully.
     """
-    audio_dir = Path(config.persistence.audio_dir)
+    audio_dir = Path(config.persistence.audio_dir(story_name))
     audio_dir.mkdir(parents=True, exist_ok=True)
 
     chapter_queue: Queue = Queue(maxsize=2)
@@ -175,14 +175,14 @@ def run_pipeline(config: AppConfig, state: StoryState) -> None:
                 log.warning("Failed to delete %s", item.wav_path)
 
             # Save state after each chapter completes
-            save_state(state, config.persistence.state_dir)
+            save_state(state, config.persistence.state_dir(story_name))
 
     except KeyboardInterrupt:
         print("\n\nShutting down gracefully...")
         stop_event.set()
 
     # Save final state and clean up
-    save_state(state, config.persistence.state_dir)
+    save_state(state, config.persistence.state_dir(story_name))
     player.stop()
     gen_thread.join(timeout=5.0)
     synth_thread.join(timeout=5.0)

@@ -17,7 +17,7 @@ Everything runs on your machine. No external APIs, no cloud services.
 
 - **Pipeline**: Three-thread producer-consumer pattern (generator → TTS → playback) with queue-based buffering so there's no dead air between chapters
 - **Story State**: Compressed narrative state (characters, plot threads, chapter summaries) that fits within the LLM's context window regardless of how many chapters have been generated
-- **Swappable TTS**: Abstract engine interface with implementations for Piper (lightweight, CPU-friendly) and Coqui XTTS (higher quality, GPU)
+- **Swappable TTS**: Abstract engine interface with Piper implementation (lightweight, CPU-friendly). Additional engines can be added via the base class.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design document.
 
@@ -35,26 +35,42 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design document.
 git clone <repo-url>
 cd infinitebabble
 
-# Install with Piper TTS (lightweight, recommended to start)
+# Install with Piper TTS
 pip install -e ".[piper]"
-
-# Or install with Coqui XTTS (higher quality, needs GPU)
-pip install -e ".[xtts]"
 ```
 
 ## Usage
 
 ```bash
-# Interactive mode — prompts you for story details
+# Interactive mode — shows story menu, then prompts for details
 python -m infinitebabble
 
-# Use a config file instead
+# Resume a specific story by name (skips the menu)
+python -m infinitebabble --story cyberpunk-detective
+
+# Use a config file
 python -m infinitebabble --config config.yaml
 
 # Copy the example config to get started
 cp config.example.yaml config.yaml
 ```
 
+### Multiple Stories
+
+Each story is saved in its own folder under `output/`:
+
+```
+output/
+├── cyberpunk-detective/
+│   ├── state/story_state.json
+│   └── audio/
+├── fantasy-quest/
+│   ├── state/story_state.json
+│   └── audio/
+```
+
+On startup, the app shows a menu of your existing stories to resume, or you can start a new one. New stories auto-suggest a folder name from your premise.
+
 ## Project Status
 
-This project is in the design/planning phase. See [ARCHITECTURE.md](ARCHITECTURE.md) for the implementation plan.
+This project is in active development. The core pipeline (story generation, TTS, and audio playback) is functional. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design document.
