@@ -10,13 +10,13 @@ Everything runs on your machine. No external APIs, no cloud services.
 2. The app generates a chapter using a local LLM through Ollama
 3. A local TTS engine narrates the chapter as audio
 4. While you listen, the next chapter is already being generated and synthesized
-5. A "story bible" tracks characters, plot threads, and world state to maintain coherence
+5. A "story state" tracks characters, plot threads, and world state to maintain coherence
 6. Repeat forever
 
 ## Architecture
 
 - **Pipeline**: Three-thread producer-consumer pattern (generator → TTS → playback) with queue-based buffering so there's no dead air between chapters
-- **Story Bible**: Compressed narrative state (characters, plot threads, chapter summaries) that fits within the LLM's context window regardless of how many chapters have been generated
+- **Story State**: Compressed narrative state (characters, plot threads, chapter summaries) that fits within the LLM's context window regardless of how many chapters have been generated
 - **Swappable TTS**: Abstract engine interface with implementations for Piper (lightweight, CPU-friendly) and Coqui XTTS (higher quality, GPU)
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design document.
