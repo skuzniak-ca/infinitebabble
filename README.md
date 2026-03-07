@@ -1,16 +1,15 @@
 # infinitebabble
 
-Infinitebabble is a locally-running infinite audiobook generator. It uses a local LLM (via [Ollama](https://ollama.ai)) to write story chapters based on your input, and a local TTS engine to narrate them aloud. The story never ends — new chapters are generated just-in-time while the current one is being read.
+Infinitebabble is a locally-running infinite audiobook generator. It uses a local LLM (via [Ollama](https://ollama.ai)) to write story chapters based on user input of things like setting, theme and characters, and a local TTS engine to narrate them aloud. The intent is that the story doesn't end - new chapters are 'written' before the current chapter has finished, so you can effectively generate background noise indefinitely (provided your GPU can keep up).
 
-Everything runs on your machine. No external APIs, no cloud services.
 
 ## How It Works
 
-1. You provide story parameters (premise, tone, themes, characters) via interactive prompts at startup
-2. The app generates a chapter using a local LLM through Ollama
-3. A local TTS engine narrates the chapter as audio
-4. While you listen, the next chapter is already being generated and synthesized
-5. A "story state" tracks characters, plot threads, and world state to maintain coherence
+1. You provide some story parameters (premise, tone, themes, characters) via prompts when launching infinitebabble
+2. The app generates a chapter using a local LLM through Ollama (I like using llama3.1)
+3. A local TTS engine (Piper TTS) narrates the chapter as audio
+4. While you listen, the next chapter is already being generated
+5. A "story state" tracks characters, plot threads, and world state to maintain coherence and help reduce LLM drift or lost context (although there are limits, I've found)
 6. Repeat forever
 
 ## Architecture
@@ -19,7 +18,6 @@ Everything runs on your machine. No external APIs, no cloud services.
 - **Story State**: Compressed narrative state (characters, plot threads, chapter summaries) that fits within the LLM's context window regardless of how many chapters have been generated
 - **Swappable TTS**: Abstract engine interface with Piper implementation (lightweight, CPU-friendly). Additional engines can be added via the base class.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design document.
 
 ## Requirements
 
@@ -42,7 +40,7 @@ pip install -e ".[piper]"
 ## Usage
 
 ```bash
-# Interactive mode — shows story menu, then prompts for details
+# Interactive mode, which shows story menu, then prompts for details
 python -m infinitebabble
 
 # Resume a specific story by name (skips the menu)
@@ -71,6 +69,50 @@ output/
 
 On startup, the app shows a menu of your existing stories to resume, or you can start a new one. New stories auto-suggest a folder name from your premise.
 
-## Project Status
+## Project Structure
 
-This project is in active development. The core pipeline (story generation, TTS, and audio playback) is functional. See [ARCHITECTURE.md](ARCHITECTURE.md) for the full design document.
+```
+infinitebabble/
+├── pyproject.toml
+├── config.example.yaml
+├── README.md
+├── infinitebabble/
+│   ├── __init__.py
+│   ├── __main__.py             # CLI entry point
+│   ├── config.py               # YAML config loading → dataclass
+│   ├── pipeline.py             # Main threaded orchestration loop
+│   ├── story/
+│   │   ├── __init__.py
+│   │   ├── state.py            # StoryState dataclass (characters, plot, summaries)
+│   │   ├── generator.py        # Ollama integration (chapter gen + state update)
+│   │   └── prompts.py          # Prompt templates
+│   ├── tts/
+│   │   ├── __init__.py         # Factory: create_tts_engine()
+│   │   ├── base.py             # Abstract TTSEngine interface
+│   │   └── piper_engine.py     # Piper implementation
+│   ├── audio/
+│   │   ├── __init__.py
+│   │   └── player.py           # WAV playback via sounddevice
+│   └── persistence/
+│       ├── __init__.py
+│       └── store.py            # Save/load StoryState to JSON
+├── voices/                     # Voice model files
+└── output/                     # Per-story folders
+    └── <story-name>/
+        ├── state/story_state.json
+        └── audio/
+```
+
+## Dependencies
+
+```toml
+[project.dependencies]
+pyyaml
+requests
+sounddevice
+soundfile
+numpy
+
+[project.optional-dependencies]
+piper = ["piper-tts"]
+```
