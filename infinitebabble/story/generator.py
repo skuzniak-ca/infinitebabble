@@ -112,7 +112,8 @@ def generate_and_update(config: LLMConfig, state: StoryState) -> str:
         log.info("Story state updated (chapter %d)", state.chapter_count)
     else:
         # Still increment chapter count even if delta extraction failed
-        state.chapter_count += 1
+        with state._lock:
+            state.chapter_count += 1
         log.warning("Skipped state update for chapter %d", state.chapter_count)
 
     return chapter_text

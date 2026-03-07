@@ -6,12 +6,24 @@ from pathlib import Path
 import yaml
 
 
+_ALLOWED_HOSTS = {"localhost", "127.0.0.1", "::1"}
+
+
 @dataclass
 class LLMConfig:
     model: str = "llama3.1"
     base_url: str = "http://localhost:11434"
     temperature: float = 0.8
     context_length: int = 8192
+
+    def __post_init__(self) -> None:
+        from urllib.parse import urlparse
+        parsed = urlparse(self.base_url)
+        if parsed.hostname not in _ALLOWED_HOSTS:
+            raise ValueError(
+                f"base_url must point to a local host ({', '.join(_ALLOWED_HOSTS)}), "
+                f"got: {parsed.hostname!r}"
+            )
 
 
 @dataclass
@@ -35,11 +47,18 @@ class AudioConfig:
 class PersistenceConfig:
     base_dir: str = "output"
 
+    @staticmethod
+    def _safe_name(story_name: str) -> str:
+        """Reject story names that could cause path traversal."""
+        if not story_name or ".." in story_name or "/" in story_name or "\\" in story_name:
+            raise ValueError(f"Invalid story name: {story_name!r}")
+        return story_name
+
     def state_dir(self, story_name: str) -> str:
-        return str(Path(self.base_dir) / story_name / "state")
+        return str(Path(self.base_dir) / self._safe_name(story_name) / "state")
 
     def audio_dir(self, story_name: str) -> str:
-        return str(Path(self.base_dir) / story_name / "audio")
+        return str(Path(self.base_dir) / self._safe_name(story_name) / "audio")
 
 
 @dataclass

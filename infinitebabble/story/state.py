@@ -1,9 +1,13 @@
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass, field
 
 
 MAX_CHAPTER_SUMMARIES = 20
+MAX_CHARACTERS = 50
+MAX_PLOT_THREADS = 20
+MAX_STRING_LENGTH = 2000
 
 
 @dataclass
@@ -21,6 +25,8 @@ class StoryState:
     active_plot_threads: list[str] = field(default_factory=list)
     chapter_summaries: list[str] = field(default_factory=list)
     chapter_count: int = 0
+
+    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def to_prompt_context(self) -> str:
         """Render the story state into a bounded string for the LLM prompt."""
@@ -66,46 +72,65 @@ class StoryState:
             "chapter_summary": "Summary of what happened"
         }
         """
-        if "characters" in delta and isinstance(delta["characters"], dict):
-            self.characters.update(delta["characters"])
+        with self._lock:
+            if "characters" in delta and isinstance(delta["characters"], dict):
+                for name, desc in delta["characters"].items():
+                    self.characters[str(name)[:MAX_STRING_LENGTH]] = str(desc)[:MAX_STRING_LENGTH]
+                # Limit total character count
+                if len(self.characters) > MAX_CHARACTERS:
+                    keys = list(self.characters.keys())
+                    for key in keys[:len(keys) - MAX_CHARACTERS]:
+                        del self.characters[key]
 
-        if "world_state" in delta and isinstance(delta["world_state"], str):
-            self.world_state = delta["world_state"]
+            if "world_state" in delta and isinstance(delta["world_state"], str):
+                self.world_state = delta["world_state"][:MAX_STRING_LENGTH]
 
-        if "active_plot_threads" in delta and isinstance(delta["active_plot_threads"], list):
-            self.active_plot_threads = [str(t) for t in delta["active_plot_threads"]]
+            if "active_plot_threads" in delta and isinstance(delta["active_plot_threads"], list):
+                self.active_plot_threads = [
+                    str(t)[:MAX_STRING_LENGTH] for t in delta["active_plot_threads"][:MAX_PLOT_THREADS]
+                ]
 
-        if "chapter_summary" in delta and isinstance(delta["chapter_summary"], str):
-            self.chapter_summaries.append(delta["chapter_summary"])
-            # Trim to keep only recent summaries
-            if len(self.chapter_summaries) > MAX_CHAPTER_SUMMARIES:
-                self.chapter_summaries = self.chapter_summaries[-MAX_CHAPTER_SUMMARIES:]
+            if "chapter_summary" in delta and isinstance(delta["chapter_summary"], str):
+                self.chapter_summaries.append(delta["chapter_summary"][:MAX_STRING_LENGTH])
+                # Trim to keep only recent summaries
+                if len(self.chapter_summaries) > MAX_CHAPTER_SUMMARIES:
+                    self.chapter_summaries = self.chapter_summaries[-MAX_CHAPTER_SUMMARIES:]
 
-        self.chapter_count += 1
+            self.chapter_count += 1
 
     def to_dict(self) -> dict:
         """Serialize to a plain dict for JSON persistence."""
-        return {
-            "premise": self.premise,
-            "tone": self.tone,
-            "themes": self.themes,
-            "characters": self.characters,
-            "world_state": self.world_state,
-            "active_plot_threads": self.active_plot_threads,
-            "chapter_summaries": self.chapter_summaries,
-            "chapter_count": self.chapter_count,
-        }
+        with self._lock:
+            return {
+                "premise": self.premise,
+                "tone": self.tone,
+                "themes": self.themes,
+                "characters": self.characters.copy(),
+                "world_state": self.world_state,
+                "active_plot_threads": self.active_plot_threads.copy(),
+                "chapter_summaries": self.chapter_summaries.copy(),
+                "chapter_count": self.chapter_count,
+            }
 
     @classmethod
     def from_dict(cls, data: dict) -> StoryState:
-        """Deserialize from a plain dict."""
+        """Deserialize from a plain dict with type validation."""
+        premise = data.get("premise", "")
+        tone = data.get("tone", "")
+        themes = data.get("themes", [])
+        characters = data.get("characters", {})
+        world_state = data.get("world_state", "")
+        active_plot_threads = data.get("active_plot_threads", [])
+        chapter_summaries = data.get("chapter_summaries", [])
+        chapter_count = data.get("chapter_count", 0)
+
         return cls(
-            premise=data.get("premise", ""),
-            tone=data.get("tone", ""),
-            themes=data.get("themes", []),
-            characters=data.get("characters", {}),
-            world_state=data.get("world_state", ""),
-            active_plot_threads=data.get("active_plot_threads", []),
-            chapter_summaries=data.get("chapter_summaries", []),
-            chapter_count=data.get("chapter_count", 0),
+            premise=str(premise) if isinstance(premise, str) else "",
+            tone=str(tone) if isinstance(tone, str) else "",
+            themes=[str(t) for t in themes] if isinstance(themes, list) else [],
+            characters={str(k): str(v) for k, v in characters.items()} if isinstance(characters, dict) else {},
+            world_state=str(world_state) if isinstance(world_state, str) else "",
+            active_plot_threads=[str(t) for t in active_plot_threads] if isinstance(active_plot_threads, list) else [],
+            chapter_summaries=[str(s) for s in chapter_summaries] if isinstance(chapter_summaries, list) else [],
+            chapter_count=int(chapter_count) if isinstance(chapter_count, (int, float)) else 0,
         )

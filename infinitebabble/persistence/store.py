@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import logging
+import os
+import tempfile
 from pathlib import Path
 
 from infinitebabble.story.state import StoryState
@@ -54,8 +56,14 @@ def save_state(state: StoryState, state_dir: str | Path) -> Path:
     state_dir.mkdir(parents=True, exist_ok=True)
     path = state_dir / STATE_FILENAME
 
-    with open(path, "w") as f:
-        json.dump(state.to_dict(), f, indent=2)
+    fd, tmp_path = tempfile.mkstemp(dir=state_dir, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(state.to_dict(), f, indent=2)
+        os.replace(tmp_path, path)
+    except BaseException:
+        os.unlink(tmp_path)
+        raise
 
     log.info("State saved to %s (chapter %d)", path, state.chapter_count)
     return path

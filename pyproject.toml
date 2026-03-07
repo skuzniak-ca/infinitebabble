@@ -8,11 +8,11 @@ version = "0.1.0"
 description = "Locally-running infinite audiobook generator using Ollama and local TTS"
 requires-python = ">=3.11"
 dependencies = [
-    "pyyaml",
-    "requests",
-    "sounddevice",
-    "soundfile",
-    "numpy",
+    "pyyaml>=6.0.3",
+    "requests>=2.32.5",
+    "sounddevice>=0.5.5",
+    "soundfile>=0.13.1",
+    "numpy>=2.4.2",
 ]
 
 [project.optional-dependencies]
