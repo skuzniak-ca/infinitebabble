@@ -30,3 +30,6 @@ voices/*.pth
 # OS
 .DS_Store
 Thumbs.db
+
+# User config (local preferences)
+config.yaml

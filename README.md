@@ -30,7 +30,7 @@ Infinitebabble is a locally-running infinite audiobook generator. It uses a loca
 
 ```bash
 # Clone the repo
-git clone <repo-url>
+git clone https://github.com/skuzniak-ca/infinitebabble.git
 cd infinitebabble
 
 # Install with Piper TTS
@@ -116,3 +116,7 @@ numpy
 [project.optional-dependencies]
 piper = ["piper-tts"]
 ```
+
+## Acknowledgements
+
+Built with assistance from [Claude](https://claude.ai) by Anthropic.
