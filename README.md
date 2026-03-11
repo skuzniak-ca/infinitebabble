@@ -18,7 +18,7 @@ Infinitebabble is a locally-running infinite audiobook generator. It uses a loca
 - **Story State**: Compressed narrative state (characters, plot threads, chapter summaries) that fits within the LLM's context window regardless of how many chapters have been generated
 - **Swappable TTS**: Abstract engine interface with Piper implementation (lightweight, CPU-friendly). Additional engines can be added via the base class.
 
-### Getting Started
+# Getting Started
 
 ## Requirements
 

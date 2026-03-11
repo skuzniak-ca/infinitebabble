@@ -33,3 +33,8 @@ Thumbs.db
 
 # User config (local preferences)
 config.yaml
+
+*.log
+CLAUDE.md
+MEMORY.md
+PLAN.md
