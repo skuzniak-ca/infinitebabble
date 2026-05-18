@@ -26,6 +26,7 @@ Infinitebabble is a locally-running infinite audiobook generator. It uses a loca
 - [Ollama](https://ollama.ai) installed and running with a model pulled (e.g. `ollama pull llama3.1`)
 - A decent GPU recommended (8GB+ VRAM for LLM + TTS)
 - PortAudio (for audio playback via sounddevice)
+- Make sure to also grab a voice file to use from https://huggingface.co/rhasspy/piper-voices/tree/main. You need the .onnx and .onnx.json file, place them in the voices folder
 
 ## Dependencies
 
