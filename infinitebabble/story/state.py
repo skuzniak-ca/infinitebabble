@@ -98,6 +98,11 @@ class StoryState:
 
             self.chapter_count += 1
 
+    def increment_chapter(self) -> None:
+        """Advance the chapter counter (used when no state delta was applied)."""
+        with self._lock:
+            self.chapter_count += 1
+
     def to_dict(self) -> dict:
         """Serialize to a plain dict for JSON persistence."""
         with self._lock:

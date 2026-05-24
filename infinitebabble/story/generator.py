@@ -36,7 +36,10 @@ def _ollama_chat(config: LLMConfig, system: str, user: str) -> str:
 
     resp = requests.post(url, json=payload, timeout=300)
     resp.raise_for_status()
-    return resp.json()["message"]["content"]
+    try:
+        return resp.json()["message"]["content"]
+    except (ValueError, KeyError, TypeError) as e:
+        raise GenerationError(f"Unexpected response shape from Ollama: {e}") from e
 
 
 def generate_chapter(config: LLMConfig, state: StoryState) -> str:
@@ -69,7 +72,7 @@ def extract_state_delta(config: LLMConfig, chapter_text: str) -> dict | None:
 
     try:
         raw = _ollama_chat(config, system, user)
-    except requests.RequestException:
+    except (requests.RequestException, GenerationError):
         log.warning("Failed to call LLM for state update, skipping")
         return None
 
@@ -92,28 +95,3 @@ def extract_state_delta(config: LLMConfig, chapter_text: str) -> dict | None:
         return None
 
     return delta
-
-
-def generate_and_update(config: LLMConfig, state: StoryState) -> str:
-    """Generate a chapter and update story state. Returns the chapter text.
-
-    This is the main two-call pattern:
-    1. Generate chapter text
-    2. Extract state delta and apply it
-
-    If the state update fails, the chapter is still returned — we just
-    skip the update and log a warning.
-    """
-    chapter_text = generate_chapter(config, state)
-
-    delta = extract_state_delta(config, chapter_text)
-    if delta:
-        state.apply_delta(delta)
-        log.info("Story state updated (chapter %d)", state.chapter_count)
-    else:
-        # Still increment chapter count even if delta extraction failed
-        with state._lock:
-            state.chapter_count += 1
-        log.warning("Skipped state update for chapter %d", state.chapter_count)
-
-    return chapter_text

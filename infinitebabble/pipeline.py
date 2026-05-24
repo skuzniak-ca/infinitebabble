@@ -63,8 +63,7 @@ def _generator_thread(
             state.apply_delta(delta)
             log.info("Story state updated (chapter %d)", state.chapter_count)
         else:
-            with state._lock:
-                state.chapter_count += 1
+            state.increment_chapter()
             log.warning("Skipped state update for chapter %d", state.chapter_count)
 
         try:
