@@ -2,6 +2,9 @@
 
 Infinitebabble is a locally-running infinite audiobook generator. It uses a local LLM (via [Ollama](https://ollama.ai)) to write story chapters based on user input of things like setting, theme and characters, and a local TTS engine to narrate them aloud. The intent is that the story doesn't end - new chapters are 'written' before the current chapter has finished, so you can effectively generate background noise indefinitely (provided your GPU can keep up).
 
+## Maintenance
+
+Infinitebabble is currently archived, I am not planning to make any changes to it.
 
 ## How It Works
 
@@ -9,7 +12,7 @@ Infinitebabble is a locally-running infinite audiobook generator. It uses a loca
 2. The app generates a chapter using a local LLM through Ollama (I like using llama3.1)
 3. A local TTS engine (Piper TTS) narrates the chapter as audio
 4. While you listen, the next chapter is already being generated
-5. A "story state" tracks characters, plot threads, and world state to maintain coherence and help reduce LLM drift or lost context (although there are limits, I've found)
+5. A 'story state' tracks characters, plot threads, and world state to maintain coherence and help reduce LLM drift or lost context (although there are limits, I've found)
 6. Repeats forever
 
 ## Architecture
